@@ -1,67 +1,88 @@
-import "react-native-gesture-handler";
-import "../global.css";
-import { SafeAreaProvider } from "react-native-safe-area-context";
-import { useEffect } from "react";
-import { ActivityIndicator, View, Text } from "react-native";
-import { Stack, useRouter, useSegments } from "expo-router";
-import { StatusBar } from "expo-status-bar";
-import { useFonts } from "expo-font";
-import * as SplashScreen from "expo-splash-screen";
 import {
   PlusJakartaSans_400Regular,
   PlusJakartaSans_500Medium,
   PlusJakartaSans_600SemiBold,
   PlusJakartaSans_700Bold,
 } from "@expo-google-fonts/plus-jakarta-sans";
+import { useFonts } from "expo-font";
+import { Stack, useRouter, useSegments } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
+import { useEffect } from "react";
+import { ActivityIndicator, View } from "react-native";
+import "react-native-gesture-handler";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import "../global.css";
 
-import { AuthProvider, useAuth } from "../src/contexts/AuthContext";
-import { FamilyProvider, useFamily } from "../src/contexts/FamilyContext";
-import { TasksProvider } from "../src/contexts/TasksContext";
-import { MemoriesProvider } from "../src/contexts/MemoriesContext";
 import { VaultProvider } from "@/src/contexts/VaultContext";
 import { VaultLockProvider } from "@/src/contexts/VaultLockContext";
+import { AuthProvider, useAuth } from "../src/contexts/AuthContext";
+import { FamilyProvider, useFamily } from "../src/contexts/FamilyContext";
+import { MemoriesProvider } from "../src/contexts/MemoriesContext";
+import { TasksProvider } from "../src/contexts/TasksContext";
 
 function RootNavigator() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, otpPending } = useAuth();
   const { families, loading: familyLoading } = useFamily();
   const segments = useSegments();
   const router = useRouter();
 
   useEffect(() => {
     if (authLoading) return;
-    if (user && familyLoading) return;
 
     const inAuth = segments[0] === "(auth)";
-    const inFamilySetup = segments[0] === "(family)";
-    const inWelcome = segments[1] === "welcome";
+    const onOtpVerify = inAuth && segments[1] === "email-otp-verify";
 
-    // Logged out → always land in auth group (prefer welcome if outside auth)
+    // 1) Logged out
     if (!user) {
       if (!inAuth) {
-        router.replace("/(auth)/welcome");
+        router.replace("/(auth)/login");
       }
       return;
     }
 
-    // Logged in + has at least one family → main app Home
-    if (user && families.length > 0 && (inAuth || inFamilySetup)) {
-      router.replace("/(app)/(tabs)");
-      // or: router.replace('/(app)/(tabs)/index');
+    // 2) OTP pending — highest priority, do NOT wait on familyLoading
+    if (otpPending) {
+      if (!onOtpVerify) {
+        router.replace({
+          pathname: "/(auth)/email-otp-verify",
+          params: {
+            email: user.email ?? "",
+            mode: "session",
+          },
+        });
+      }
+      return;
     }
 
-    // Logged in, no family → family setup
-    if (families.length === 0 && !inFamilySetup) {
+    // 3) Only after OTP is done, wait for families
+    if (familyLoading) return;
+
+    // 4) Fully verified routing
+    if (families.length === 0 && segments[0] !== "(family)") {
       router.replace("/(family)");
       return;
     }
 
-    // // Logged in, has family → main app (leave auth/family setup)
-    // if (families.length > 0 && (inAuth || inFamilySetup)) {
-    //   router.replace('/(app)/(tabs)/todos');
-    // }
-  }, [user, families, authLoading, familyLoading, segments]);
+    if (families.length > 0 && (inAuth || segments[0] === "(family)")) {
+      router.replace("/(app)/(tabs)");
+    }
 
-  if (authLoading || (user && familyLoading)) {
+    console.log("nav", { otpPending, segments: [...segments], uid: user?.uid });
+  }, [user, families, authLoading, familyLoading, otpPending, segments]);
+
+  const onOtpVerify =
+    segments[0] === "(auth)" && segments[1] === "email-otp-verify";
+
+  if (user && otpPending && !onOtpVerify) {
+    return (
+      <View className="flex-1 items-center justify-center bg-surface">
+        <ActivityIndicator size="large" color="#7C3AED" />
+      </View>
+    );
+  }
+
+  if (authLoading || (user && !otpPending && familyLoading)) {
     return (
       <View className="flex-1 items-center justify-center bg-gray-50">
         <ActivityIndicator size="large" color="#4F46E5" />
@@ -110,19 +131,19 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-    <AuthProvider>
-      <FamilyProvider>
-        <TasksProvider>
-          <MemoriesProvider>
-            <VaultLockProvider>
-              <VaultProvider>
-                <RootNavigator />
-              </VaultProvider>
-            </VaultLockProvider>
-          </MemoriesProvider>
-        </TasksProvider>
-      </FamilyProvider>
-    </AuthProvider>
+      <AuthProvider>
+        <FamilyProvider>
+          <TasksProvider>
+            <MemoriesProvider>
+              <VaultLockProvider>
+                <VaultProvider>
+                  <RootNavigator />
+                </VaultProvider>
+              </VaultLockProvider>
+            </MemoriesProvider>
+          </TasksProvider>
+        </FamilyProvider>
+      </AuthProvider>
     </SafeAreaProvider>
   );
 }

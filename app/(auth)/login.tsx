@@ -21,9 +21,12 @@ import {
   signInWithGoogleIdToken,
 } from '../../src/services/googleAuth';
 import { ensureUserProfile } from '../../src/services/auth';
+import { requestEmailOtp } from '../../src/services/email0tp';
+
+
 
 export default function LoginScreen() {
-  const { signIn, error, clearError } = useAuth();
+  const { signIn, error, clearError, setOtpPending } = useAuth();
   const { request, response, promptAsync } = useGoogleAuthRequest();
 
   const [email, setEmail] = useState('');
@@ -69,21 +72,40 @@ export default function LoginScreen() {
     };
   }, [response]);
 
-  const handleLogin = async () => {
-    if (!email.trim() || !password) {
-      Alert.alert('Error', 'Please enter email and password');
-      return;
-    }
-    setSubmitting(true);
-    clearError();
+const handleLogin = async () => {
+  if (!email.trim() || !password) {
+    Alert.alert('Error', 'Please enter email and password');
+    return;
+  }
+  setSubmitting(true);
+  clearError();
+  try {
+    await signIn(email.trim(), password);
+    setOtpPending(true);
+
     try {
-      await signIn(email.trim(), password);
-    } catch {
-      // error surface via AuthContext
-    } finally {
-      setSubmitting(false);
+      await requestEmailOtp(email.trim());
+    } catch (mailErr: any) {
+      Alert.alert(
+        'Almost there',
+        mailErr?.message ??
+          "We couldn't send the code. Resend on the next screen."
+      );
     }
-  };
+
+    // router.replace({
+    //   pathname: '/(auth)/email-otp-verify',
+    //   params: {
+    //     email: email.trim().toLowerCase(),
+    //     mode: 'login',
+    //   },
+    // });
+  } catch {
+    // context error
+  } finally {
+    setSubmitting(false);
+  }
+};
 
   const handleGoogle = async () => {
     if (!request) {
@@ -200,7 +222,7 @@ export default function LoginScreen() {
             className={`items-center rounded-full bg-primary py-4 ${
               busy ? 'opacity-60' : ''
             }`}
-            onPress={handleLogin}
+          onPress={handleLogin}
             disabled={busy}
             activeOpacity={0.85}
           >

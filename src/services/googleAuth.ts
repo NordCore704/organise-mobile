@@ -15,14 +15,17 @@ export const GOOGLE_WEB_CLIENT_ID =
 export const GOOGLE_ANDROID_CLIENT_ID =
   process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID;
 
+// src/services/googleAuth.ts
 export function useGoogleAuthRequest() {
-  const [request, response, promptAsync] = Google.useIdTokenAuthRequest({
-    // Web client still used so Firebase gets a proper ID token
-    clientId: GOOGLE_WEB_CLIENT_ID,
+  const [request, response, promptAsync] = Google.useAuthRequest({
     webClientId: GOOGLE_WEB_CLIENT_ID,
-    // Required on device so Google accepts the app redirect
     androidClientId: GOOGLE_ANDROID_CLIENT_ID,
-    // iosClientId: GOOGLE_IOS_CLIENT_ID, // add when you ship iOS
+  });
+
+  // Temporary debug log
+  console.log('Google Auth Request:', {
+    clientId: request?.clientId,
+    redirectUri: request?.redirectUri,
   });
 
   return { request, response, promptAsync };
