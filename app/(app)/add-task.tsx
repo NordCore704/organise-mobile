@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from "react";
 import {
   View,
   Text,
@@ -10,25 +10,27 @@ import {
   ScrollView,
   Switch,
   KeyboardAvoidingView,
-} from 'react-native';
-import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-import DateTimePicker from '@react-native-community/datetimepicker';
-import { useTasks } from '../../src/contexts/TasksContext';
-import type { TaskPriority } from '../../src/types';
+} from "react-native";
+import { router } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
+import DateTimePicker from "@react-native-community/datetimepicker";
+import { useTasks } from "../../src/contexts/TasksContext";
+import type { TaskPriority } from "../../src/types";
+import { CalendarResultModal } from "../../src/components/CalendarResultModal";
+import type { CalendarResult } from "../../src/services/tasks";
 
 const PRIORITIES: { key: TaskPriority; label: string }[] = [
-  { key: 'low', label: 'Low' },
-  { key: 'med', label: 'Medium' },
-  { key: 'high', label: 'High' },
+  { key: "low", label: "Low" },
+  { key: "med", label: "Medium" },
+  { key: "high", label: "High" },
 ];
 
 export default function AddTaskScreen() {
   const { addTask } = useTasks();
-
-  const [title, setTitle] = useState('');
-  const [notes, setNotes] = useState('');
-  const [priority, setPriority] = useState<TaskPriority>('med');
+  const [addToCalendar, setAddToCalendar] = useState(false);
+  const [title, setTitle] = useState("");
+  const [notes, setNotes] = useState("");
+  const [priority, setPriority] = useState<TaskPriority>("med");
   const [dueEnabled, setDueEnabled] = useState(false);
   const [dueAt, setDueAt] = useState(() => {
     const d = new Date();
@@ -37,42 +39,55 @@ export default function AddTaskScreen() {
   });
   const [remind, setRemind] = useState(true);
   const [showPicker, setShowPicker] = useState(false);
-  const [pickerMode, setPickerMode] = useState<'date' | 'time'>('date');
+  const [pickerMode, setPickerMode] = useState<"date" | "time">("date");
   const [submitting, setSubmitting] = useState(false);
+  const [calendarResult, setCalendarResult] = useState<CalendarResult | null>(
+    null,
+  );
 
   const openDate = () => {
-    setPickerMode('date');
+    setPickerMode("date");
     setShowPicker(true);
   };
 
   const openTime = () => {
-    setPickerMode('time');
+    setPickerMode("time");
     setShowPicker(true);
   };
 
   const onPickerChange = (_: any, selected?: Date) => {
-    if (Platform.OS === 'android') setShowPicker(false);
+    if (Platform.OS === "android") setShowPicker(false);
     if (!selected) return;
     setDueAt(selected);
   };
 
   const handleSave = async () => {
     if (!title.trim()) {
-      Alert.alert('Error', 'Please enter a title');
+      Alert.alert("Error", "Please enter a title");
       return;
     }
     setSubmitting(true);
     try {
-      await addTask({
+      const created = await addTask({
         title: title.trim(),
         notes: notes.trim() || undefined,
         priority,
         dueAt: dueEnabled ? dueAt : null,
         remind: dueEnabled ? remind : false,
+        addToCalendar: dueEnabled ? addToCalendar : false,
       });
-      router.back();
+      const result = created?.calendarResult;
+      if (
+        result === "added" ||
+        result === "unavailable" ||
+        result === "failed"
+      ) {
+        setCalendarResult(result);
+      } else {
+        router.back();
+      }
     } catch (e: any) {
-      Alert.alert('Could not save', e?.message ?? 'Try again');
+      Alert.alert("Could not save", e?.message ?? "Try again");
     } finally {
       setSubmitting(false);
     }
@@ -81,7 +96,7 @@ export default function AddTaskScreen() {
   return (
     <KeyboardAvoidingView
       className="flex-1 bg-surface"
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ScrollView
         contentContainerStyle={{
@@ -129,12 +144,12 @@ export default function AddTaskScreen() {
                 key={p.key}
                 onPress={() => setPriority(p.key)}
                 className={`rounded-full px-4 py-2 ${
-                  priority === p.key ? 'bg-primary' : 'bg-gray-100'
+                  priority === p.key ? "bg-primary" : "bg-gray-100"
                 }`}
               >
                 <Text
                   className={`text-sm font-semibold ${
-                    priority === p.key ? 'text-white' : 'text-ink-muted'
+                    priority === p.key ? "text-white" : "text-ink-muted"
                   }`}
                 >
                   {p.label}
@@ -149,7 +164,7 @@ export default function AddTaskScreen() {
             <Switch
               value={dueEnabled}
               onValueChange={setDueEnabled}
-              trackColor={{ true: '#7C3AED', false: '#E5E7EB' }}
+              trackColor={{ true: "#7C3AED", false: "#E5E7EB" }}
             />
           </View>
 
@@ -172,8 +187,8 @@ export default function AddTaskScreen() {
                   <Text className="text-xs text-ink-muted">Time</Text>
                   <Text className="font-medium text-ink">
                     {dueAt.toLocaleTimeString(undefined, {
-                      hour: '2-digit',
-                      minute: '2-digit',
+                      hour: "2-digit",
+                      minute: "2-digit",
                     })}
                   </Text>
                 </TouchableOpacity>
@@ -186,7 +201,18 @@ export default function AddTaskScreen() {
                 <Switch
                   value={remind}
                   onValueChange={setRemind}
-                  trackColor={{ true: '#7C3AED', false: '#E5E7EB' }}
+                  trackColor={{ true: "#7C3AED", false: "#E5E7EB" }}
+                />
+              </View>
+
+              <View className="mt-2 flex-row items-center justify-between py-1">
+                <Text className="text-sm text-ink-muted">
+                  Add to my calendar
+                </Text>
+                <Switch
+                  value={addToCalendar}
+                  onValueChange={setAddToCalendar}
+                  trackColor={{ true: "#7C3AED", false: "#E5E7EB" }}
                 />
               </View>
             </View>
@@ -201,7 +227,7 @@ export default function AddTaskScreen() {
             />
           ) : null}
 
-          {Platform.OS === 'ios' && showPicker ? (
+          {Platform.OS === "ios" && showPicker ? (
             <TouchableOpacity
               className="mb-4 items-center py-2"
               onPress={() => setShowPicker(false)}
@@ -212,7 +238,7 @@ export default function AddTaskScreen() {
 
           <TouchableOpacity
             className={`items-center rounded-full bg-primary py-4 ${
-              submitting ? 'opacity-60' : ''
+              submitting ? "opacity-60" : ""
             }`}
             onPress={handleSave}
             disabled={submitting}
@@ -227,6 +253,15 @@ export default function AddTaskScreen() {
           </TouchableOpacity>
         </View>
       </ScrollView>
+      <CalendarResultModal
+        result={calendarResult}
+        taskTitle={title.trim()}
+        dueAt={dueEnabled ? dueAt : null}
+        onClose={() => {
+          setCalendarResult(null);
+          router.back();
+        }}
+      />
     </KeyboardAvoidingView>
   );
 }

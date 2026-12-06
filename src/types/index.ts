@@ -75,6 +75,8 @@ export type Task = {
   completedByName?: string | null;
   dueAt?: Timestamp | null;
   notificationId?: string | null;
+  calendarEventId?: string | null;
+  calendarId?: string | null;
 };
 
 export type CreateTaskInput = {
@@ -83,6 +85,7 @@ export type CreateTaskInput = {
   priority?: TaskPriority;
   dueAt?: Date | null;
   remind?: boolean;
+  addToCalendar?: boolean;
 };
 
 // ----- Memories -----

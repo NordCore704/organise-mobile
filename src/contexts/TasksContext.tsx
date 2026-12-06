@@ -25,7 +25,7 @@ type TasksContextValue = {
   error: string | null;
   clearError: () => void;
   refreshTasks: () => Promise<void>;
-  addTask: (input: CreateTaskInput) => Promise<void>;
+   addTask: (input: CreateTaskInput) => Promise<{ calendarResult: tasksService.CalendarResult }>;
   toggleTask: (taskId: string, completed: boolean) => Promise<void>;
 };
 
@@ -63,25 +63,26 @@ export function TasksProvider({ children }: { children: React.ReactNode }) {
     refreshTasks();
   }, [refreshTasks]);
 
-  const addTask = useCallback(
-    async (input: CreateTaskInput) => {
-      if (!user?.uid) throw new Error('You must be signed in');
-      if (!currentFamily?.id) throw new Error('No family selected');
+const addTask = useCallback(
+  async (input: CreateTaskInput) => {
+    if (!user?.uid) throw new Error('You must be signed in');
+    if (!currentFamily?.id) throw new Error('No family selected');
 
-      setError(null);
-      const task = await tasksService.createTask(
-        user.uid,
-        currentFamily.id,
-        input,
-        {
-          displayName: user.displayName,
-          email: user.email,
-        }
-      );
-      setTasks((prev) => [task, ...prev]);
-    },
-    [user, currentFamily?.id]
-  );
+    setError(null);
+    const { calendarResult, ...task } = await tasksService.createTask(
+      user.uid,
+      currentFamily.id,
+      input,
+      {
+        displayName: user.displayName,
+        email: user.email,
+      }
+    );
+    setTasks((prev) => [task, ...prev]);
+    return { calendarResult };
+  },
+  [user, currentFamily?.id]
+);
 
   const toggleTask = useCallback(
     async (taskId: string, completed: boolean) => {
