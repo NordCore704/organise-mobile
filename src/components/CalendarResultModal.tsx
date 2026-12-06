@@ -41,7 +41,7 @@ export function CalendarResultModal({
           color: "#22C55E",
           heading: "Added to your calendar",
           body: `“${taskTitle}” is now in your calendar for ${formatWhen(dueAt)}.`,
-          note: "This only affects your calendar. Other family members are not changed.",
+          note: "This will only be stored in your calendar. It will not be shared with your family.",
         };
       case "unavailable":
         return {
