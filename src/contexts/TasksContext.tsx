@@ -59,7 +59,6 @@ export function TasksProvider({ children }: { children: React.ReactNode }) {
     }
   }, [currentFamily?.id]);
 
-  // Reload when family changes
   useEffect(() => {
     refreshTasks();
   }, [refreshTasks]);
@@ -73,19 +72,29 @@ export function TasksProvider({ children }: { children: React.ReactNode }) {
       const task = await tasksService.createTask(
         user.uid,
         currentFamily.id,
-        input
+        input,
+        {
+          displayName: user.displayName,
+          email: user.email,
+        }
       );
-      // Newest first
       setTasks((prev) => [task, ...prev]);
     },
-    [user?.uid, currentFamily?.id]
+    [user, currentFamily?.id]
   );
 
   const toggleTask = useCallback(
     async (taskId: string, completed: boolean) => {
-      if (!user?.uid) throw new Error('You must be signed in');
+      if (!user?.uid) return;
 
-      // Optimistic UI
+      const existing = tasks.find((t) => t.id === taskId);
+      const completedByName = completed
+        ? user.displayName?.trim() ||
+          user.email?.split('@')[0] ||
+          'Someone'
+        : null;
+
+      // Optimistic update
       setTasks((prev) =>
         prev.map((t) =>
           t.id === taskId
@@ -93,27 +102,38 @@ export function TasksProvider({ children }: { children: React.ReactNode }) {
                 ...t,
                 status: completed ? 'done' : 'open',
                 completedBy: completed ? user.uid : null,
+                completedByName,
+                completedAt: completed ? t.completedAt : null,
+                notificationId: completed ? null : t.notificationId,
               }
             : t
         )
       );
 
       try {
-        await tasksService.setTaskCompleted(taskId, user.uid, completed);
-      } catch (e: any) {
-        // Revert on failure
+        await tasksService.setTaskCompleted(
+          taskId,
+          completed,
+          {
+            uid: user.uid,
+            displayName: user.displayName,
+            email: user.email,
+          },
+          existing?.notificationId
+        );
+      } catch (e) {
+        console.warn('toggleTask failed', e);
         await refreshTasks();
-        setError(e?.message ?? 'Could not update task');
-        throw e;
       }
     },
-    [user?.uid, refreshTasks]
+    [user, tasks, refreshTasks]
   );
 
   const openTasks = useMemo(
     () => tasks.filter((t) => t.status === 'open'),
     [tasks]
   );
+
   const doneTasks = useMemo(
     () => tasks.filter((t) => t.status === 'done'),
     [tasks]

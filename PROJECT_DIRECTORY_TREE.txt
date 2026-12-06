@@ -1,0 +1,144 @@
+Organise (family-app-v2) - Annotated Directory Tree
+===================================================
+
+.
+|-- .expo/                         Expo development cache and local CLI state
+|-- .git/                          Git repository metadata
+|-- .vscode/                       Workspace/editor-specific configuration
+|-- android/                       Generated Android native project
+|   |-- app/
+|   |   |-- build.gradle           Android app module build configuration
+|   |   |-- debug.keystore         Local Android debug signing key
+|   |   |-- proguard-rules.pro     Android code-minification rules
+|   |   `-- src/main/
+|   |       |-- AndroidManifest.xml
+|   |       |-- java/com/nordcore704/familyappv2/
+|   |       |   |-- MainActivity.kt
+|   |       |   `-- MainApplication.kt
+|   |       `-- res/               Icons, splash assets, colors, and styles
+|   |-- build.gradle               Android project build configuration
+|   |-- gradle.properties          Gradle JVM and build properties
+|   |-- gradle/wrapper/            Gradle wrapper and pinned Gradle version
+|   |-- gradlew / gradlew.bat      Gradle wrapper commands
+|   `-- settings.gradle            Android project module settings
+|
+|-- app/                           Expo Router file-based routes
+|   |-- _layout.tsx                Root providers, fonts, splash screen, and auth routing
+|   |-- +html.tsx                  Custom web HTML document shell
+|   |-- +not-found.tsx             404/not-found route
+|   |-- modal.tsx                  Example or shared modal route
+|   |-- (auth)/                    Sign-in and registration routes
+|   |   |-- _layout.tsx            Auth navigator
+|   |   |-- welcome.tsx
+|   |   |-- login.tsx
+|   |   |-- signup.tsx
+|   |   |-- forgot-password.tsx
+|   |   |-- email-otp.tsx
+|   |   `-- email-otp-verify.tsx
+|   |-- (family)/                  Family creation and joining flow
+|   |   |-- _layout.tsx            Family navigator
+|   |   |-- index.tsx
+|   |   |-- create.tsx
+|   |   `-- join.tsx
+|   `-- (app)/                     Authenticated application routes
+|       |-- _layout.tsx            Authenticated app navigator
+|       |-- manage-family.tsx      Family member and family management
+|       |-- plans.tsx              Subscription or plan information
+|       |-- settings.tsx           App settings
+|       |-- add-task.tsx           Create a task
+|       |-- add-memory.tsx         Create a memory
+|       |-- add-album.tsx          Create an album
+|       |-- save-to-vault.tsx      Save content to the vault
+|       |-- add-vault-category.tsx Create a vault category
+|       |-- add-vault-item.tsx     Create a vault item
+|       |-- vault-pin.tsx          Vault PIN entry/setup
+|       |-- album/
+|       |   |-- [id].tsx           Album details
+|       |   `-- viewer.tsx         Full-screen media viewer
+|       |-- vault/
+|       |   `-- category/[id].tsx  Items within a vault category
+|       `-- (tabs)/                Primary bottom-tab navigation
+|           |-- _layout.tsx        Tab navigator
+|           |-- index.tsx          Home tab
+|           |-- memories.tsx       Memories and albums tab
+|           |-- tasks.tsx          Tasks tab
+|           |-- vault.tsx          Vault tab
+|           `-- add-placeholder.tsx
+|
+|-- assets/
+|   |-- fonts/                     Bundled app fonts
+|   `-- images/                    Icons, splash, illustrations, favicon, and media
+|
+|-- components/                    Cross-cutting UI components and hooks
+|   |-- Themed.tsx                 Theme-aware primitive components
+|   |-- StyledText.tsx             Prestyled text
+|   |-- ExternalLink.tsx           Cross-platform external link
+|   |-- EditScreenInfo.tsx         Template/example screen information
+|   |-- PhotoActionsModal.tsx      Photo action choices
+|   |-- VisibilityModal.tsx        Visibility selection UI
+|   |-- useColorScheme.ts          Native color-scheme hook
+|   |-- useColorScheme.web.ts      Web color-scheme implementation
+|   |-- useClientOnlyValue.ts      Native client-only value hook
+|   `-- useClientOnlyValue.web.ts  Web client-only value implementation
+|
+|-- constants/
+|   `-- Colors.ts                  Shared color palette
+|
+|-- src/
+|   |-- components/
+|   |   |-- TaskRow.tsx            Task list row UI
+|   |   `-- VaultUnlockGate.tsx    UI gate for protected vault access
+|   |-- config/
+|   |   |-- firebase.ts            Firebase app, auth, Firestore, and storage setup
+|   |   |-- supabase.ts            Supabase client and family-media bucket
+|   |   `-- plans.ts               App plan and entitlement configuration
+|   |-- contexts/
+|   |   |-- AuthContext.tsx        Authentication state and OTP gate
+|   |   |-- FamilyContext.tsx      Active family membership state
+|   |   |-- TasksContext.tsx       Shared task state
+|   |   |-- MemoriesContext.tsx    Shared memories state
+|   |   |-- VaultContext.tsx       Vault data state
+|   |   `-- VaultLockContext.tsx   Vault unlock/lock state
+|   |-- services/
+|   |   |-- auth.ts                Firebase authentication operations
+|   |   |-- family.ts              Family creation and membership operations
+|   |   |-- googleAuth.ts          Google sign-in integration
+|   |   |-- email0tp.ts            Email OTP client-side operations
+|   |   |-- tasks.ts               Task data operations
+|   |   |-- memories.ts            Memory data operations
+|   |   |-- albums.ts              Album data operations
+|   |   |-- vault.ts               Vault item/category operations
+|   |   |-- vaultLimit.ts          Vault usage and limits
+|   |   `-- vaultLock.ts           Vault PIN and locking behavior
+|   `-- types/
+|       `-- index.ts               Shared application data types
+|
+|-- supabase/
+|   |-- functions/
+|   |   |-- request-otp/index.ts   Supabase Edge Function for requesting OTP
+|   |   `-- verify-otp/index.ts    Supabase Edge Function for verifying OTP
+|   `-- .temp/                     Local Supabase CLI/project metadata
+|
+|-- @nordcore704__family-app-v2.jks Android release keystore
+|-- AGENTS.md                       Repository-specific agent instructions
+|-- LICENSE                         Project license
+|-- app.json                        Expo app identity, platforms, plugins, and splash config
+|-- eas.json                        EAS development, preview, and production build profiles
+|-- package.json                    npm scripts and application dependencies
+|-- package-lock.json               npm dependency lockfile
+|-- babel.config.js                 Babel and NativeWind configuration
+|-- metro.config.js                 Metro bundler configuration
+|-- tailwind.config.js              NativeWind/Tailwind theme and content configuration
+|-- tsconfig.json                   TypeScript compiler and path configuration
+|-- global.css                      Global Tailwind/NativeWind styles
+|-- global.d.ts                     Global TypeScript declarations
+|-- expo-env.d.ts                   Expo-generated TypeScript environment declarations
+|-- nativewind-env.d.ts             NativeWind-generated TypeScript declarations
+|-- .env                            Environment variables (keep secrets out of source control)
+`-- .gitignore                     Git exclusions
+
+Excluded from this overview:
+- node_modules/ - installed dependencies
+- .git/ - repository internals
+- .expo/ - local Expo cache
+- supabase/.temp/ - temporary Supabase CLI state

@@ -107,7 +107,7 @@ export default function EmailOtpVerifyScreen() {
       >
         <TouchableOpacity
           onPress={() => router.back()}
-          className="mb-6 h-10 w-10 items-center justify-center rounded-full bg-white"
+          className="mb-6 h-10 w-10 items-center absolute top-14 left-5 justify-center rounded-full bg-white"
         >
           <Ionicons name="arrow-back" size={20} color="#111827" />
         </TouchableOpacity>

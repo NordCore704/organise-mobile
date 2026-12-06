@@ -1,9 +1,9 @@
-import { Timestamp } from 'firebase/firestore';
+import { Timestamp } from "firebase/firestore";
 
-export type MembershipRole = 'admin' | 'member' | 'viewer';
-export type MembershipStatus = 'active' | 'soft_deleted';
-export type InviteCodeStatus = 'active' | 'revoked' | 'expired';
-export type PlanId = 'free' | 'pro';
+export type MembershipRole = "admin" | "member" | "viewer";
+export type MembershipStatus = "active" | "soft_deleted";
+export type InviteCodeStatus = "active" | "revoked" | "expired";
+export type PlanId = "free" | "pro";
 
 export interface User {
   uid: string;
@@ -55,31 +55,38 @@ export type CreateInviteCodeInput = {
   maxUses?: number | null;
 };
 
-export type TaskPriority = 'high' | 'med' | 'low';
-export type TaskStatus = 'open' | 'done';
+export type TaskPriority = "high" | "med" | "low";
+export type TaskStatus = "open" | "done";
 
-export interface Task {
+export type Task = {
   id: string;
   familyId: string;
   title: string;
   notes?: string;
-  priority: TaskPriority;
-  status: TaskStatus;
+  status: "open" | "done";
+  priority?: "low" | "med" | "high";
   createdBy: string;
+  createdAt: any;
+  updatedAt?: any;
+  // completed-by
+  completedAt?: any;
   completedBy?: string | null;
-  createdAt: Timestamp;
-  updatedAt: Timestamp;
-  completedAt?: Timestamp | null;
-}
+  createdByName?: string | null;
+  completedByName?: string | null;
+  dueAt?: Timestamp | null;
+  notificationId?: string | null;
+};
 
 export type CreateTaskInput = {
   title: string;
   notes?: string;
   priority?: TaskPriority;
+  dueAt?: Date | null;
+  remind?: boolean;
 };
 
 // ----- Memories -----
-export type MemoryVisibility = 'family' | 'link' | 'members';
+export type MemoryVisibility = "family" | "link" | "members";
 
 export interface Memory {
   id: string;
@@ -99,7 +106,6 @@ export interface Memory {
 }
 
 // ----- Vault -----
-export type VaultItemType = 'document' | 'note' | 'possession';
 
 export interface VaultItem {
   id: string;
@@ -142,7 +148,7 @@ export interface Album {
 export interface Memory {
   id: string;
   familyId: string;
-  albumId: string;          // required — belongs to a folder
+  albumId: string; // required — belongs to a folder
   title: string;
   caption?: string;
   imageUrl?: string;
@@ -169,7 +175,7 @@ export type CreateMemoryInput = {
   imagePath?: string;
   visibility?: MemoryVisibility;
 };
-export type VaultItemType = 'note' | 'possession' | 'document' | 'memory_ref';
+export type VaultItemType = "note" | "possession" | "document" | "memory_ref";
 
 export interface VaultCategory {
   id: string;
