@@ -27,7 +27,7 @@ import { requestEmailOtp } from '../../src/services/email0tp';
 
 export default function LoginScreen() {
   const { signIn, error, clearError, setOtpPending } = useAuth();
-  const { request, response, promptAsync } = useGoogleAuthRequest();
+  const { request, response, promptAsync, configured } = useGoogleAuthRequest();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -107,17 +107,18 @@ const handleLogin = async () => {
   }
 };
 
-  const handleGoogle = async () => {
-    if (!request) {
-      Alert.alert(
-        'Google sign-in',
-        'Google auth is not ready yet. Check EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID and restart Metro.'
-      );
-      return;
-    }
-    clearError();
-    await promptAsync();
-  };
+const handleGoogle = async () => {
+  if (!configured) {
+    Alert.alert('Google sign-in', 'Google sign-in is not available in this build.');
+    return;
+  }
+  if (!request) {
+    Alert.alert('Google sign-in', 'Google sign-in is still loading. Try again in a moment.');
+    return;
+  }
+  clearError();
+  await promptAsync();
+};
 
   const busy = submitting || googleLoading;
 
@@ -242,11 +243,9 @@ const handleLogin = async () => {
 
           {/* Google */}
           <TouchableOpacity
-            className={`flex-row items-center justify-center rounded-full border border-gray-200 bg-white py-3.5 ${
-              busy || !request ? 'opacity-60' : ''
-            }`}
+            className={`flex-row items-center justify-center rounded-full border border-gray-200 bg-white py-3.5 ${busy || !request || !configured ? 'opacity-60' : ''}`}
             onPress={handleGoogle}
-            disabled={busy || !request}
+            disabled={busy || !request || !configured}
             activeOpacity={0.85}
           >
             {googleLoading ? (

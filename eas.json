@@ -35,7 +35,13 @@
       "developmentClient": false,
       "android": {
         "buildType": "apk"
-      }
+      },
+       "env": {
+    "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "238172007406-7g8vbhl2r6n04530c8q4k1453mgpr64f.apps.googleusercontent.com",
+    "EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID": "238172007406-9sl2gi53a3sp4snu018ga4t8v2gu5cn7.apps.googleusercontent.com",
+    "EXPO_PUBLIC_SUPABASE_URL": "https://ssjoprxvkmbforzmlmyn.supabase.co",
+    "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_0pKZE0a7LtkD1Tc5EGqLsQ_cmBoPm8Z"
+  }
     },
     "production": {
       "autoIncrement": true
